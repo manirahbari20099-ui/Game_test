@@ -2845,7 +2845,7 @@ html[dir="rtl"] .fx-dialog-close{
   #gameOver{padding-bottom:70px!important}
 }
 </style>
-<script src="https://telegram.org/js/telegram-web-app.js?62"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body class="welcome-active">
   <div id="welcomeScreen" aria-label="Welcome to Fox Eggs">
@@ -11933,57 +11933,69 @@ html[dir="rtl"] #bottomDock .dock-news-unread{right:auto!important;left:4px!impo
 </script>
 
 
-<script id="foxeggs-telegram-fullscreen">
+<script id="foxeggs-tma-fullscreen-v2">
 (function () {
-  function setupTelegramFullscreen() {
+  function initFoxEggsFullscreen() {
     var tg = window.Telegram && window.Telegram.WebApp;
     if (!tg) return;
 
     try {
-      if (typeof tg.ready === 'function') tg.ready();
-      if (typeof tg.expand === 'function') tg.expand();
+      tg.ready();
+      tg.expand();
+    } catch (e) {}
+
+    // Keep the Telegram header visually consistent with the game.
+    try {
+      if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#0b1925');
+      if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#0b1925');
     } catch (e) {}
 
     var requested = false;
-    function enterFullscreen() {
+    function requestGameFullscreen() {
       if (requested) return;
-      requested = true;
+      if (!window.Telegram || !window.Telegram.WebApp) return;
+      tg = window.Telegram.WebApp;
 
+      if (typeof tg.requestFullscreen !== 'function') {
+        // Older Telegram clients do not expose fullscreen mode.
+        try { tg.expand(); } catch (e) {}
+        return;
+      }
+
+      requested = true;
       try {
-        if (typeof tg.requestFullscreen === 'function') {
-          var result = tg.requestFullscreen();
-          if (result && typeof result.catch === 'function') {
-            result.catch(function () {
-              try {
-                if (typeof tg.expand === 'function') tg.expand();
-              } catch (e) {}
-            });
-          }
-        } else if (typeof tg.expand === 'function') {
-          tg.expand();
-        }
+        // Must be called directly from a real user gesture.
+        tg.requestFullscreen();
       } catch (e) {
-        try {
-          if (typeof tg.expand === 'function') tg.expand();
-        } catch (ignored) {}
+        requested = false;
+        try { tg.expand(); } catch (ignored) {}
       }
     }
 
-    // Telegram requires a user gesture for requesting fullscreen.
-    document.addEventListener('pointerdown', enterFullscreen, {
-      once: true,
-      capture: true
-    });
-    document.addEventListener('keydown', enterFullscreen, {
-      once: true,
-      capture: true
-    });
+    // Request on the user's first actual interaction, not on page load.
+    document.addEventListener('pointerdown', requestGameFullscreen, true);
+    document.addEventListener('touchstart', requestGameFullscreen, true);
+    document.addEventListener('click', requestGameFullscreen, true);
+
+    // If Telegram reports failure, retain the maximum available viewport.
+    try {
+      tg.onEvent('fullscreenFailed', function () {
+        try { tg.expand(); } catch (e) {}
+      });
+      tg.onEvent('fullscreenChanged', function () {
+        if (tg.isFullscreen) {
+          document.documentElement.classList.add('foxeggs-tma-fullscreen');
+        } else {
+          document.documentElement.classList.remove('foxeggs-tma-fullscreen');
+        }
+      });
+    } catch (e) {}
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupTelegramFullscreen, { once: true });
+    document.addEventListener('DOMContentLoaded', initFoxEggsFullscreen, { once: true });
   } else {
-    setupTelegramFullscreen();
+    initFoxEggsFullscreen();
   }
 })();
 </script>
