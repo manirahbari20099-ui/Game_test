@@ -7,8 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fox Eggs</title>
 <link rel="preload" as="image" href="Foxeggs1.png" fetchpriority="high">
-<meta name="description" content="Fox Eggs seasonal arcade game">
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="Fox Eggs single-file HTML game">
 
 
 <!-- All CSS is grouped in the head; original cascade order preserved. -->
@@ -31,6 +30,7 @@
 
 
 
+<link rel="stylesheet" href="style.css">
 </head>
 <body class="welcome-active">
   <div id="welcomeScreen" aria-label="Welcome to Fox Eggs">
@@ -47,20 +47,20 @@
 <nav id="bottomDock" aria-label="Game navigation">
   <button class="dock-action" data-action="menu" aria-label="Settings" title="Settings">
     <span class="dock-icon"><svg viewBox="0 0 24 24"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/><circle cx="9" cy="7.5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="16.5" r="2"/></svg></span>
-    <span class="dock-label" data-en="Settings" data-fa="تنظیمات">Settings</span>
+    <span class="dock-label" data-key="settings" data-en="Settings" data-fa="تنظیمات">Settings</span>
   </button>
   <button class="dock-action" data-action="nft" aria-label="NFT" title="NFT">
     <span class="dock-icon"><svg viewBox="0 0 24 24"><path d="m12 2 8 4.5v11L12 22l-8-4.5v-11L12 2Z"/><path d="m4.5 6.7 7.5 4.4 7.5-4.4M12 11.1V22M8 4.2l8 4.6"/></svg></span>
-    <span class="dock-label" data-en="Rewards" data-fa="افتخارات">Rewards</span>
+    <span class="dock-label" data-key="rewards" data-en="Rewards" data-fa="افتخارات">Rewards</span>
   </button>
   <button class="dock-action" data-action="news" aria-label="News" title="News">
     <span class="dock-icon"><svg viewBox="0 0 24 24"><path d="M6 4h14v16H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M7 8h9M7 12h9M7 16h6M3 7h3"/></svg></span>
-    <span class="dock-label" data-en="News" data-fa="اخبار">News</span>
+    <span class="dock-label" data-key="news" data-en="News" data-fa="اخبار">News</span>
     <span id="dockNewsUnread" class="dock-news-unread" aria-label="Unread news" aria-live="polite">0</span>
   </button>
   <button class="dock-action" data-action="duo" aria-label="Two player" title="Two player">
     <span class="dock-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-    <span class="dock-label" data-en="Duo" data-fa="دو نفره">Duo</span>
+    <span class="dock-label" data-key="duo" data-en="Duo" data-fa="دو نفره">Duo</span>
   </button>
 </nav>
 
@@ -106,7 +106,35 @@
         <span id="settingsHeading">⚙️ Settings</span>
         <button id="closeMenuPanelBtn" onclick="closeMenuPanel()">✕</button>
     </h2>
-    
+    <div class="menuItem">
+        <div id="soundTitle">Sound</div>
+        <div class="soundButtons">
+            <button id="soundOnButton">🔊 On</button>
+            <button id="soundOffButton">🔇 Off</button>
+        </div>
+    </div>
+    <div class="menuItem">
+        <div id="themeMenuTitle">🎨 Theme</div>
+        <button id="openThemeFromMenu" style="width:100%;font-size:14px;padding:10px;background:rgba(255,255,255,0.08);box-shadow:none;margin-top:6px;">
+            🎨 <span id="currentThemeDisplay">Classic</span>
+        </button>
+    </div>
+    <div class="menuItem" id="skinShop">
+        <div id="skinShopHeader" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;">
+            <span id="skinShopTitle" style="font-size:16px;font-weight:bold;">🎨 Fox Skins</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span id="skinCount" style="font-size:12px;color:#888;">0/20</span>
+                <span id="skinShopArrow" style="font-size:14px;color:#888;transition:transform 0.3s ease;">▼</span>
+            </div>
+        </div>
+        <div id="skinShopBody" style="display:none;margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:8px 12px;background:rgba(251,191,36,0.1);border-radius:8px;border:1px solid rgba(251,191,36,0.2);">
+                <span style="font-size:12px;color:#aaa;">💰 Total Score</span>
+                <span id="totalScoreDisplay" style="font-size:16px;font-weight:bold;color:#fbbf24;">0</span>
+            </div>
+            <div id="skinShopGrid"></div>
+        </div>
+    </div>
     <div class="menuItem">
         <div id="referralCodeLabel">My Invite Code</div>
         <div class="ref-code-display">
@@ -401,6 +429,6 @@
 
 
 
-<script src="game.js"></script>
+<script src="game.js" defer></script>
 </body>
-</html>
+    </html>
